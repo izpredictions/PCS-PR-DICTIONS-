@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PCS PRÉDICTIONS</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>🏆 PCS PRÉDICTIONS</h1>
+  <p>Pronostics sportifs fiables et professionnels</p>
+</header>
+
+<!-- INSCRIPTION -->
+<section id="inscription">
+  <h2>📝 INSCRIPTION</h2>
+  <div class="card">
+    <p style="text-align:center; font-size: 18px; margin-bottom: 20px;">
+      Inscrivez-vous pour accéder aux différentes sections du site.
+    </p>
+    <input type="email" id="email" placeholder="📧 Adresse email">
+    <input type="password" id="password" placeholder="🔒 Mot de passe (8 caractères min)">
+    <input type="password" id="password2" placeholder="🔒 Confirmer le mot de passe">
+    <div id="error"></div>
+    <button onclick="register()">Créer mon compte</button>
+    <p style="text-align: center; margin-top: 15px;">
+      Déjà inscrit ? <span onclick="showLogin()" style="color: #d4af37; cursor: pointer; font-weight: bold;">Se connecter</span>
+    </p>
+  </div>
+</section>
+
+<!-- CONNEXION -->
+<section id="connexion" class="hidden">
+  <h2>🔐 CONNEXION</h2>
+  <div class="card">
+    <input type="email" id="login_email" placeholder="📧 Adresse email">
+    <input type="password" id="login_password" placeholder="🔒 Mot de passe">
+    <div id="login_error"></div>
+    <button onclick="login()">Se connecter</button>
+    <p style="text-align: center; margin-top: 15px;">
+      Pas encore inscrit ? <span onclick="showRegister()" style="color: #d4af37; cursor: pointer; font-weight: bold;">Créer un compte</span>
+    </p>
+  </div>
+</section>
+
+<!-- MENU PRINCIPAL -->
+<div id="menu" class="menu hidden">
+  <button onclick="openSection('gratuit')">🎯 GRATUIT</button>
+  <button onclick="openSection('vip')">👑 VIP</button>
+  <button onclick="openSection('montante')">📈 MONTANTE</button>
+  <button id="adminBtn" onclick="openSection('admin')" class="hidden">⚙️ ADMIN</button>
+  <button onclick="logout()" class="btn-secondary" style="min-width: 150px;">🚪 Déconnexion</button>
+</div>
+
+<!-- ADMIN -->
+<section id="admin" class="hidden">
+  <h2>⚙️ ESPACE ADMIN COMPLET</h2>
+
+  <div class="card">
+    <h3>🔑 ACTIVER VIP PAR EMAIL</h3>
+    <input type="email" id="vip_email" placeholder="📧 Email du client">
+    <button onclick="activateVIP()" class="btn-success">Activer VIP (10 jours)</button>
+    <div id="vip_status"></div>
+  </div>
+
+  <div class="card">
+    <h3>📢 Publier PRONOSTICS GRATUITS</h3>
+    <input type="text" id="g_event" placeholder="🏟️ Événement (ex: PSG vs OM - PSG gagne)">
+    <select id="g_result">
+      <option value="">⏳ En attente de résultat</option>
+      <option value="Gagné">✅ Gagné</option>
+      <option value="Perdu">❌ Perdu</option>
+    </select>
+    <button onclick="publishGratuit()">Publier Gratuit</button>
+    <div id="g_status"></div>
+  </div>
+
+  <div class="card">
+    <h3>👑 Publier PRONOSTICS VIP</h3>
+    <input type="text" id="v_event" placeholder="🏟️ Événement VIP">
+    <select id="v_result">
+      <option value="">⏳ En attente de résultat</option>
+      <option value="Gagné">✅ Gagné</option>
+      <option value="Perdu">❌ Perdu</option>
+    </select>
+    <button onclick="publishVIP()">Publier VIP</button>
+    <div id="v_status"></div>
+  </div>
+
+  <div class="card">
+    <h3>📈 Publier MONTANTE DU JOUR</h3>
+    <input type="text" id="adm_event" placeholder="🏟️ Événement">
+    <input type="text" id="adm_percent" placeholder="📊 Pourcentage de confiance (ex: 85%)">
+    <input type="text" id="adm_cote" placeholder="💰 Côte (ex: 1.50)">
+    <input type="text" id="adm_mise" placeholder="💵 Mise du jour (ex: 5000 FCFA)">
+    <select id="adm_result">
+      <option value="">⏳ En attente de résultat</option>
+      <option value="Gagné">✅ Gagné</option>
+      <option value="Perdu">❌ Perdu</option>
+    </select>
+    <button onclick="publishMontante()">Publier Montante</button>
+    <div id="adm_status"></div>
+  </div>
+
+  <div class="card">
+    <h3>📋 Gérer les publications</h3>
+    <button onclick="clearAllData()" class="btn-danger">🗑️ Effacer toutes les données</button>
+  </div>
+
+  <span class="back" onclick="goHome()">⬅ Revenir au menu</span>
+</section>
+
+<!-- GRATUIT -->
+<section id="gratuit" class="hidden">
+  <h2>🎯 PRONOSTICS GRATUITS</h2>
+
+  <div class="card">
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="number" id="gratuit_total">0</div>
+        <div class="label">Total pronostics</div>
+      </div>
+      <div class="stat-box">
+        <div class="number" id="gratuit_gagne">0</div>
+        <div class="label">✅ Gagnés</div>
+      </div>
+      <div class="stat-box">
+        <div class="number" id="gratuit_perdu">0</div>
+        <div class="label">❌ Perdus</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📋 Pronostics du jour</h3>
+    <ul class="prono-list" id="gratuit_list">
+      <li class="prono-item">Aucun pronostic publié aujourd'hui.</li>
+    </ul>
+  </div>
+
+  <span class="back" onclick="goHome()">⬅ Revenir au menu</span>
+</section>
+
+<!-- VIP -->
+<section id="vip" class="hidden">
+  <h2>👑 ESPACE VIP – 10 JOURS PREMIUM</h2>
+
+  <div id="vipStatusBox"></div>
+
+  <div class="card" id="vipContent">
+    <div class="vip-locked" id="vipLocked">
+      <div class="lock-icon">🔒</div>
+      <h3>Contenu VIP réservé aux membres actifs</h3>
+      <p>Accédez aux pronostics premium, scores exacts et analyses détaillées pendant <b>10 jours</b>.</p>
+    </div>
+    <div id="vipUnlocked" class="hidden">
+      <h3>🎯 Pronostics VIP du jour</h3>
+      <ul class="prono-list" id="vip_list">
+        <li class="prono-item">Chargement...</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📊 RÉSULTATS VIP PRÉCÉDENTS</h3>
+    <div id="vipResults">
+      <ul class="prono-list" id="vip_history">
+        <li class="prono-item">Aucun résultat publié.</li>
+      </ul>
+    </div>
+  </div>
+
+  <a href="#" onclick="sendWhatsAppVIP(); return false;" class="whatsapp-btn">
+    📱 Devenir VIP – 6 000 FCFA via WhatsApp
+  </a>
+
+  <span class="back" onclick="goHome()">⬅ Revenir au menu</span>
+</section>
+
+<!-- MONTANTE -->
+<section id="montante" class="hidden">
+  <h2>📈 MONTANTE DU JOUR</h2>
+
+  <div class="card">
+    <p style="text-align: center; font-size: 18px;">
+      <b>🎯 Objectif :</b> Construire progressivement des gains sûrs avec des cotes autour de 1.50 pendant un mois.
+    </p>
+    <p style="text-align: center; font-size: 16px; color: #666;">
+      <b>📅 Date :</b> <span id="montanteDate"></span>
+    </p>
+  </div>
+
+  <div class="card">
+    <div id="montanteContent">
+      <p style="text-align: center; color: #666;">Aucune montante publiée aujourd'hui.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📊 Historique des montantes</h3>
+    <ul class="prono-list" id="montante_history">
+      <li class="prono-item">Aucun historique disponible.</li>
+    </ul>
+  </div>
+
+  <span class="back" onclick="goHome()">⬅ Revenir au menu</span>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="hidden">
+  <h2>❓ FAQ</h2>
+  <div class="card">
+    <p><b>Les pronostics sont-ils fiables ?</b><br>Oui, basés sur des analyses approfondies et des statistiques.</p>
+    <p><b>Comment payer le VIP ?</b><br>Via WhatsApp avec MTN MoMo ou Orange Money.</p>
+    <p><b>Combien de temps dure le VIP ?</b><br>L'accès VIP est valable 10 jours à compter de l'activation.</p>
+  </div>
+  <span class="back" onclick="goHome()">⬅ Revenir au menu</span>
+</section>
+
+<!-- FOOTER -->
+<footer id="footer" class="hidden">
+  <p>📩 Contact support : <b><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="94e0fdffe4e6fba7a1d4f3f9f5fdf8baf7fbf9">[email&#160;protected]</a></b></p>
+  <p>📱 Assistance & Paiement : WhatsApp officiel</p>
+  <p style="margin-top: 20px;">Inscris-toi sur Betwinner / 1xBet / Melbet</p>
+  <p>Code promo : <span class="promo-code">𝐈𝐙𝐏𝐑𝐎𝟒</span></p>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="script.js"></script>
+
+</body>
+</html>

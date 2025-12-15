@@ -1,0 +1,423 @@
+// ==================== CONFIGURATION ====================
+const ADMIN_EMAIL = 'tikpro35@gmail.com';
+
+// ==================== NAVIGATION ====================
+function goHome() {
+  document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+  document.getElementById('menu').classList.remove('hidden');
+  document.getElementById('footer').classList.remove('hidden');
+}
+
+function openSection(id) {
+  document.getElementById('menu').classList.add('hidden');
+  document.getElementById('footer').classList.add('hidden');
+  document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+
+  // Charger les données de la section
+  if (id === 'gratuit') loadGratuit();
+  if (id === 'vip') { checkVIP(); loadVIP(); }
+  if (id === 'montante') loadMontante();
+}
+
+function showLogin() {
+  document.getElementById('inscription').classList.add('hidden');
+  document.getElementById('connexion').classList.remove('hidden');
+}
+
+function showRegister() {
+  document.getElementById('connexion').classList.add('hidden');
+  document.getElementById('inscription').classList.remove('hidden');
+}
+
+// ==================== INSCRIPTION / CONNEXION ====================
+function register() {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const password2 = document.getElementById('password2').value;
+  const errorDiv = document.getElementById('error');
+
+  // Validation
+  if (!email || !password || !password2) {
+    errorDiv.innerHTML = '<div class="error-msg">⚠️ Veuillez remplir tous les champs</div>';
+    return;
+  }
+
+  if (!email.includes('@') || !email.includes('.')) {
+    errorDiv.innerHTML = '<div class="error-msg">⚠️ Email invalide</div>';
+    return;
+  }
+
+  if (password.length < 8) {
+    errorDiv.innerHTML = '<div class="error-msg">⚠️ Le mot de passe doit contenir au moins 8 caractères</div>';
+    return;
+  }
+
+  if (password !== password2) {
+    errorDiv.innerHTML = '<div class="error-msg">⚠️ Les mots de passe ne correspondent pas</div>';
+    return;
+  }
+
+  // Vérifier si l'utilisateur existe déjà
+  const users = JSON.parse(localStorage.getItem('pcs_users') || '{}');
+  if (users[email]) {
+    errorDiv.innerHTML = '<div class="error-msg">⚠️ Cet email est déjà utilisé</div>';
+    return;
+  }
+
+  // Enregistrer l'utilisateur
+  users[email] = { password: password, createdAt: new Date().toISOString() };
+  localStorage.setItem('pcs_users', JSON.stringify(users));
+  localStorage.setItem('currentUserEmail', email);
+
+  errorDiv.innerHTML = '<div class="success-msg">✅ Compte créé avec succès !</div>';
+
+  setTimeout(() => {
+    showMainMenu();
+  }, 1000);
+}
+
+function login() {
+  const email = document.getElementById('login_email').value.trim();
+  const password = document.getElementById('login_password').value;
+  const errorDiv = document.getElementById('login_error');
+
+  if (!email || !password) {
+    errorDiv.innerHTML = '<div class="error-msg">⚠️ Veuillez remplir tous les champs</div>';
+    return;
+  }
+
+  const users = JSON.parse(localStorage.getItem('pcs_users') || '{}');
+
+  if (!users[email]) {
+    errorDiv.innerHTML = '<div class="error-msg">⚠️ Aucun compte trouvé avec cet email</div>';
+    return;
+  }
+
+  if (users[email].password !== password) {
+    errorDiv.innerHTML = '<div class="error-msg">⚠️ Mot de passe incorrect</div>';
+    return;
+  }
+
+  localStorage.setItem('currentUserEmail', email);
+  errorDiv.innerHTML = '<div class="success-msg">✅ Connexion réussie !</div>';
+
+  setTimeout(() => {
+    showMainMenu();
+  }, 1000);
+}
+
+function logout() {
+  localStorage.removeItem('currentUserEmail');
+  location.reload();
+}
+
+function showMainMenu() {
+  document.getElementById('inscription').classList.add('hidden');
+  document.getElementById('connexion').classList.add('hidden');
+  document.getElementById('menu').classList.remove('hidden');
+  document.getElementById('footer').classList.remove('hidden');
+
+  // Afficher bouton admin si c'est l'admin
+  const email = localStorage.getItem('currentUserEmail');
+  if (email === ADMIN_EMAIL) {
+    document.getElementById('adminBtn').classList.remove('hidden');
+  }
+}
+
+// ==================== VIP ====================
+function sendWhatsAppVIP() {
+  const email = localStorage.getItem('currentUserEmail') || '';
+  const msg = `Bonjour PCS PRÉDICTIONS,%0A%0AJe souhaite payer l'accès VIP.%0A%0AMoyen de paiement : MTN MoMo / Orange Money.%0A%0AEmail utilisé sur le site : ${email}`;
+  window.open('https://wa.me/+221786300563?text=' + msg, '_blank');
+}
+
+function activateVIP() {
+  const email = document.getElementById('vip_email').value.trim();
+  const statusDiv = document.getElementById('vip_status');
+
+  if (!email) {
+    statusDiv.innerHTML = '<div class="error-msg">⚠️ Entrez un email</div>';
+    return;
+  }
+
+  const expire = new Date();
+  expire.setDate(expire.getDate() + 10);
+  localStorage.setItem('vip_' + email, expire.toISOString());
+
+  statusDiv.innerHTML = `<div class="success-msg">✅ VIP activé pour ${email} jusqu'au ${expire.toLocaleDateString('fr-FR')}</div>`;
+  document.getElementById('vip_email').value = '';
+}
+
+function checkVIP() {
+  const email = localStorage.getItem('currentUserEmail');
+  const statusBox = document.getElementById('vipStatusBox');
+  const locked = document.getElementById('vipLocked');
+  const unlocked = document.getElementById('vipUnlocked');
+
+  if (!email) {
+    statusBox.innerHTML = '<div class="vip-expired">🔒 Connectez-vous pour vérifier votre statut VIP</div>';
+    return;
+  }
+
+  const exp = localStorage.getItem('vip_' + email);
+
+  if (exp) {
+    const d = new Date(exp);
+    if (new Date() <= d) {
+      statusBox.innerHTML = `<div class="vip-active">👑 VIP ACTIF – valable jusqu'au ${d.toLocaleDateString('fr-FR')}</div>`;
+      locked.classList.add('hidden');
+      unlocked.classList.remove('hidden');
+    } else {
+      statusBox.innerHTML = '<div class="vip-expired">🔒 VIP expiré – veuillez renouveler</div>';
+      locked.classList.remove('hidden');
+      unlocked.classList.add('hidden');
+    }
+  } else {
+    statusBox.innerHTML = '<div class="vip-expired">🔒 Vous n\'êtes pas encore membre VIP</div>';
+    locked.classList.remove('hidden');
+    unlocked.classList.add('hidden');
+  }
+}
+
+// ==================== PUBLICATION ADMIN ====================
+function publishGratuit() {
+  const event = document.getElementById('g_event').value.trim();
+  const result = document.getElementById('g_result').value;
+  const statusDiv = document.getElementById('g_status');
+
+  if (!event) {
+    statusDiv.innerHTML = '<div class="error-msg">⚠️ Entrez un événement</div>';
+    return;
+  }
+
+  const pronos = JSON.parse(localStorage.getItem('pcs_gratuit') || '[]');
+  pronos.unshift({
+    event: event,
+    result: result,
+    date: new Date().toISOString()
+  });
+  localStorage.setItem('pcs_gratuit', JSON.stringify(pronos));
+
+  statusDiv.innerHTML = '<div class="success-msg">✅ Pronostic gratuit publié !</div>';
+  document.getElementById('g_event').value = '';
+  document.getElementById('g_result').value = '';
+}
+
+function publishVIP() {
+  const event = document.getElementById('v_event').value.trim();
+  const result = document.getElementById('v_result').value;
+  const statusDiv = document.getElementById('v_status');
+
+  if (!event) {
+    statusDiv.innerHTML = '<div class="error-msg">⚠️ Entrez un événement</div>';
+    return;
+  }
+
+  const pronos = JSON.parse(localStorage.getItem('pcs_vip') || '[]');
+  pronos.unshift({
+    event: event,
+    result: result,
+    date: new Date().toISOString()
+  });
+  localStorage.setItem('pcs_vip', JSON.stringify(pronos));
+
+  statusDiv.innerHTML = '<div class="success-msg">✅ Pronostic VIP publié !</div>';
+  document.getElementById('v_event').value = '';
+  document.getElementById('v_result').value = '';
+}
+
+function publishMontante() {
+  const event = document.getElementById('adm_event').value.trim();
+  const percent = document.getElementById('adm_percent').value.trim();
+  const cote = document.getElementById('adm_cote').value.trim();
+  const mise = document.getElementById('adm_mise').value.trim();
+  const result = document.getElementById('adm_result').value;
+  const statusDiv = document.getElementById('adm_status');
+
+  if (!event) {
+    statusDiv.innerHTML = '<div class="error-msg">⚠️ Entrez un événement</div>';
+    return;
+  }
+
+  const montantes = JSON.parse(localStorage.getItem('pcs_montante') || '[]');
+  montantes.unshift({
+    event: event,
+    percent: percent,
+    cote: cote,
+    mise: mise,
+    result: result,
+    date: new Date().toISOString()
+  });
+  localStorage.setItem('pcs_montante', JSON.stringify(montantes));
+
+  statusDiv.innerHTML = '<div class="success-msg">✅ Montante publiée !</div>';
+  document.getElementById('adm_event').value = '';
+  document.getElementById('adm_percent').value = '';
+  document.getElementById('adm_cote').value = '';
+  document.getElementById('adm_mise').value = '';
+  document.getElementById('adm_result').value = '';
+}
+
+function clearAllData() {
+  if (confirm('⚠️ Êtes-vous sûr de vouloir effacer TOUTES les données ?')) {
+    localStorage.removeItem('pcs_gratuit');
+    localStorage.removeItem('pcs_vip');
+    localStorage.removeItem('pcs_montante');
+    alert('✅ Toutes les données ont été effacées');
+  }
+}
+
+// ==================== CHARGEMENT DES DONNÉES ====================
+function loadGratuit() {
+  const pronos = JSON.parse(localStorage.getItem('pcs_gratuit') || '[]');
+  const list = document.getElementById('gratuit_list');
+
+  let gagne = 0, perdu = 0;
+
+  if (pronos.length === 0) {
+    list.innerHTML = '<li class="prono-item">Aucun pronostic publié.</li>';
+  } else {
+    list.innerHTML = pronos.map(p => {
+      let resultClass = '';
+      let resultBadge = '';
+
+      if (p.result === 'Gagné') {
+        gagne++;
+        resultClass = 'gagne';
+        resultBadge = '<span class="result-badge gagne">✅ Gagné</span>';
+      } else if (p.result === 'Perdu') {
+        perdu++;
+        resultClass = 'perdu';
+        resultBadge = '<span class="result-badge perdu">❌ Perdu</span>';
+      } else {
+        resultBadge = '<span class="result-badge" style="background:#ffc107;color:#000">⏳ En cours</span>';
+      }
+
+      return `<li class="prono-item ${resultClass}">
+        <span>${p.event}</span>
+        ${resultBadge}
+      </li>`;
+    }).join('');
+  }
+
+  document.getElementById('gratuit_total').textContent = pronos.length;
+  document.getElementById('gratuit_gagne').textContent = gagne;
+  document.getElementById('gratuit_perdu').textContent = perdu;
+}
+
+function loadVIP() {
+  const pronos = JSON.parse(localStorage.getItem('pcs_vip') || '[]');
+  const list = document.getElementById('vip_list');
+  const history = document.getElementById('vip_history');
+
+  const today = new Date().toDateString();
+  const todayPronos = pronos.filter(p => new Date(p.date).toDateString() === today);
+  const pastPronos = pronos.filter(p => new Date(p.date).toDateString() !== today);
+
+  // Pronostics du jour
+  if (todayPronos.length === 0) {
+    list.innerHTML = '<li class="prono-item">Aucun pronostic VIP pour aujourd\'hui.</li>';
+  } else {
+    list.innerHTML = todayPronos.map(p => {
+      let resultClass = p.result === 'Gagné' ? 'gagne' : p.result === 'Perdu' ? 'perdu' : '';
+      let resultBadge = p.result === 'Gagné' ? '<span class="result-badge gagne">✅ Gagné</span>' :
+                        p.result === 'Perdu' ? '<span class="result-badge perdu">❌ Perdu</span>' :
+                        '<span class="result-badge" style="background:#ffc107;color:#000">⏳ En cours</span>';
+
+      return `<li class="prono-item ${resultClass}">
+        <span>${p.event}</span>
+        ${resultBadge}
+      </li>`;
+    }).join('');
+  }
+
+  // Historique
+  if (pastPronos.length === 0) {
+    history.innerHTML = '<li class="prono-item">Aucun historique disponible.</li>';
+  } else {
+    history.innerHTML = pastPronos.slice(0, 10).map(p => {
+      let resultClass = p.result === 'Gagné' ? 'gagne' : p.result === 'Perdu' ? 'perdu' : '';
+      let resultBadge = p.result === 'Gagné' ? '<span class="result-badge gagne">✅ Gagné</span>' :
+                        p.result === 'Perdu' ? '<span class="result-badge perdu">❌ Perdu</span>' :
+                        '<span class="result-badge" style="background:#ffc107;color:#000">⏳</span>';
+
+      return `<li class="prono-item ${resultClass}">
+        <span>${p.event}</span>
+        ${resultBadge}
+      </li>`;
+    }).join('');
+  }
+}
+
+function loadMontante() {
+  document.getElementById('montanteDate').textContent = new Date().toLocaleDateString('fr-FR');
+
+  const montantes = JSON.parse(localStorage.getItem('pcs_montante') || '[]');
+  const content = document.getElementById('montanteContent');
+  const history = document.getElementById('montante_history');
+
+  const today = new Date().toDateString();
+  const todayMontante = montantes.find(m => new Date(m.date).toDateString() === today);
+  const pastMontantes = montantes.filter(m => new Date(m.date).toDateString() !== today);
+
+  // Montante du jour
+  if (todayMontante) {
+    let resultClass = todayMontante.result === 'Gagné' ? 'gagne' : todayMontante.result === 'Perdu' ? 'perdu' : '';
+    let resultText = todayMontante.result === 'Gagné' ? '✅ GAGNÉ' :
+                     todayMontante.result === 'Perdu' ? '❌ PERDU' : '⏳ EN COURS';
+
+    content.innerHTML = `
+      <div class="montante-card">
+        <h4 style="margin-top:0; font-size: 20px;">${todayMontante.event}</h4>
+        <div style="margin: 15px 0;">
+          ${todayMontante.percent ? `<span class="montante-stat">📊 ${todayMontante.percent}</span>` : ''}
+          ${todayMontante.cote ? `<span class="montante-stat">💰 Côte: ${todayMontante.cote}</span>` : ''}
+          ${todayMontante.mise ? `<span class="montante-stat">💵 Mise: ${todayMontante.mise}</span>` : ''}
+        </div>
+        <p style="font-size: 18px; font-weight: bold; margin: 0;">Statut: ${resultText}</p>
+      </div>
+    `;
+  } else {
+    content.innerHTML = '<p style="text-align: center; color: #666;">Aucune montante publiée aujourd\'hui.</p>';
+  }
+
+  // Historique
+  if (pastMontantes.length === 0) {
+    history.innerHTML = '<li class="prono-item">Aucun historique disponible.</li>';
+  } else {
+    history.innerHTML = pastMontantes.slice(0, 10).map(m => {
+      let resultClass = m.result === 'Gagné' ? 'gagne' : m.result === 'Perdu' ? 'perdu' : '';
+      let resultBadge = m.result === 'Gagné' ? '<span class="result-badge gagne">✅ Gagné</span>' :
+                        m.result === 'Perdu' ? '<span class="result-badge perdu">❌ Perdu</span>' :
+                        '<span class="result-badge" style="background:#ffc107;color:#000">⏳</span>';
+
+      const date = new Date(m.date).toLocaleDateString('fr-FR');
+      return `<li class="prono-item ${resultClass}">
+        <span><b>${date}</b> - ${m.event} ${m.cote ? '(Côte: ' + m.cote + ')' : ''}</span>
+        ${resultBadge}
+      </li>`;
+    }).join('');
+  }
+}
+
+// ==================== INITIALISATION ====================
+function init() {
+  const email = localStorage.getItem('currentUserEmail');
+
+  if (email) {
+    // Utilisateur connecté
+    showMainMenu();
+  } else {
+    // Vérifier s'il y a des utilisateurs enregistrés
+    const users = JSON.parse(localStorage.getItem('pcs_users') || '{}');
+    if (Object.keys(users).length > 0) {
+      // Des utilisateurs existent, montrer la connexion
+      showLogin();
+    }
+    // Sinon, montrer l'inscription (par défaut)
+  }
+}
+
+// Lancer l'initialisation
+init();

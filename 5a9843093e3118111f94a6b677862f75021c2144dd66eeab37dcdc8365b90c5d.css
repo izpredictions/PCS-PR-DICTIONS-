@@ -1,0 +1,388 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  margin: 0;
+  min-height: 100vh;
+  color: #333;
+}
+
+header {
+  background: linear-gradient(135deg, #0d1b2a 0%, #1b263b 100%);
+  color: #fff;
+  padding: 30px 20px;
+  text-align: center;
+  border-bottom: 4px solid #d4af37;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 42px;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+  color: #d4af37;
+}
+
+header p {
+  margin: 10px 0 0;
+  font-size: 18px;
+  opacity: 0.9;
+}
+
+section {
+  margin: 30px auto;
+  max-width: 900px;
+  padding: 0 20px;
+}
+
+h2 {
+  font-size: 28px;
+  text-align: center;
+  border: 3px solid #d4af37;
+  padding: 18px 25px;
+  border-radius: 15px;
+  margin-bottom: 25px;
+  background: linear-gradient(135deg, #0d1b2a, #1b263b);
+  color: #fff;
+  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+}
+
+h3 {
+  color: #0d1b2a;
+  border-bottom: 2px solid #d4af37;
+  padding-bottom: 10px;
+  margin-top: 0;
+}
+
+.card {
+  background: #fff;
+  border-radius: 18px;
+  padding: 25px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+  margin-bottom: 25px;
+}
+
+/* Styles pour les inputs */
+input, select, textarea {
+  width: 100%;
+  padding: 14px 18px;
+  margin: 10px 0;
+  border: 2px solid #ddd;
+  border-radius: 12px;
+  font-size: 16px;
+  transition: all 0.3s ease;
+  background: #f9f9f9;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: #d4af37;
+  background: #fff;
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+}
+
+input::placeholder {
+  color: #999;
+}
+
+/* Styles pour les boutons */
+button {
+  width: 100%;
+  padding: 16px 25px;
+  margin: 12px 0;
+  font-size: 18px;
+  font-weight: bold;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: linear-gradient(135deg, #d4af37, #b8962e);
+  color: #0d1b2a;
+  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(212, 175, 55, 0.5);
+  background: linear-gradient(135deg, #e5c04b, #d4af37);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+.btn-secondary {
+  background: linear-gradient(135deg, #0d1b2a, #1b263b);
+  color: #fff;
+}
+
+.btn-secondary:hover {
+  background: linear-gradient(135deg, #1b263b, #2d3f5a);
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #dc3545, #c82333);
+  color: #fff;
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #28a745, #218838);
+  color: #fff;
+}
+
+/* Menu principal */
+.menu {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 40px 20px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.menu button {
+  width: auto;
+  min-width: 200px;
+  font-size: 20px;
+  padding: 25px 35px;
+  border-radius: 20px;
+  border: 3px solid #d4af37;
+  background: linear-gradient(135deg, #0d1b2a, #1b263b);
+  color: #fff;
+}
+
+.menu button:hover {
+  background: linear-gradient(135deg, #d4af37, #b8962e);
+  color: #0d1b2a;
+  transform: scale(1.05);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.back {
+  display: block;
+  text-align: center;
+  font-weight: bold;
+  cursor: pointer;
+  color: #d4af37;
+  font-size: 18px;
+  margin-top: 20px;
+  padding: 15px;
+  border-radius: 10px;
+  transition: all 0.3s ease;
+}
+
+.back:hover {
+  background: rgba(212, 175, 55, 0.1);
+}
+
+/* Listes de pronostics */
+.prono-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.prono-item {
+  padding: 15px 20px;
+  margin: 10px 0;
+  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+  border-radius: 12px;
+  border-left: 4px solid #d4af37;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.prono-item.gagne {
+  border-left-color: #28a745;
+  background: linear-gradient(135deg, #d4edda, #c3e6cb);
+}
+
+.prono-item.perdu {
+  border-left-color: #dc3545;
+  background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+}
+
+.result-badge {
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.result-badge.gagne {
+  background: #28a745;
+  color: #fff;
+}
+
+.result-badge.perdu {
+  background: #dc3545;
+  color: #fff;
+}
+
+/* VIP styles */
+.vip-locked {
+  text-align: center;
+  padding: 40px;
+  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+  border-radius: 15px;
+  border: 2px dashed #d4af37;
+}
+
+.vip-locked .lock-icon {
+  font-size: 60px;
+  margin-bottom: 15px;
+}
+
+.vip-active {
+  background: linear-gradient(135deg, #d4edda, #c3e6cb);
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.vip-expired {
+  background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+/* Montante styles */
+.montante-card {
+  background: linear-gradient(135deg, #fff3cd, #ffeeba);
+  border: 2px solid #d4af37;
+  padding: 25px;
+  border-radius: 15px;
+  margin: 15px 0;
+}
+
+.montante-stat {
+  display: inline-block;
+  padding: 8px 15px;
+  margin: 5px;
+  background: #0d1b2a;
+  color: #d4af37;
+  border-radius: 20px;
+  font-weight: bold;
+}
+
+/* WhatsApp button */
+.whatsapp-btn {
+  display: block;
+  text-align: center;
+  background: linear-gradient(135deg, #25D366, #128C7E);
+  color: #fff !important;
+  padding: 18px 30px;
+  border-radius: 12px;
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: bold;
+  margin: 20px 0;
+  transition: all 0.3s ease;
+}
+
+.whatsapp-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4);
+}
+
+/* Footer */
+footer {
+  background: linear-gradient(135deg, #0d1b2a, #1b263b);
+  color: #fff;
+  padding: 30px 20px;
+  text-align: center;
+  margin-top: 40px;
+  border-top: 4px solid #d4af37;
+}
+
+footer p {
+  margin: 10px 0;
+}
+
+footer .promo-code {
+  font-family: 'Times New Roman', serif;
+  font-size: 32px;
+  color: #d4af37;
+  letter-spacing: 3px;
+}
+
+/* Statistiques */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.stat-box {
+  background: linear-gradient(135deg, #0d1b2a, #1b263b);
+  color: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.stat-box .number {
+  font-size: 32px;
+  font-weight: bold;
+  color: #d4af37;
+}
+
+.stat-box .label {
+  font-size: 14px;
+  opacity: 0.8;
+  margin-top: 5px;
+}
+
+/* Messages d'erreur et succès */
+.error-msg {
+  color: #dc3545;
+  background: #f8d7da;
+  padding: 12px 15px;
+  border-radius: 8px;
+  margin: 10px 0;
+  text-align: center;
+}
+
+.success-msg {
+  color: #155724;
+  background: #d4edda;
+  padding: 12px 15px;
+  border-radius: 8px;
+  margin: 10px 0;
+  text-align: center;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  header h1 {
+    font-size: 28px;
+  }
+
+  h2 {
+    font-size: 22px;
+    padding: 15px;
+  }
+
+  .menu button {
+    width: 100%;
+    min-width: unset;
+  }
+
+  .prono-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
